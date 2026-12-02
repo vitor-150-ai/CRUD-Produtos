@@ -26,6 +26,11 @@ public class telaProduto extends JFrame {
     JButton btnExcluir = new JButton("Excluir");
     JButton btnLimpar = new JButton("Limpar");
 
+    // Desafio 4: campo e botão de pesquisa
+    JLabel lblPesquisa = new JLabel("Pesquisar:");
+    JTextField txtPesquisa = new JTextField();
+    JButton btnPesquisar = new JButton("Pesquisar");
+
     // A tabela: o modelo guarda os dados, o JTable mostra
     String[] colunas = {"ID", "Código", "Descrição", "Preço", "Estoque"};
 
@@ -72,7 +77,12 @@ public class telaProduto extends JFrame {
         btnExcluir.setBounds(240, 130, 100, 30);
         btnLimpar.setBounds(350, 130, 100, 30);
 
-        rolagem.setBounds(20, 175, 580, 185);
+        // Linha da pesquisa (acima da tabela)
+        lblPesquisa.setBounds(20, 175, 80, 25);
+        txtPesquisa.setBounds(110, 175, 340, 25);
+        btnPesquisar.setBounds(460, 173, 140, 30);
+
+        rolagem.setBounds(20, 210, 580, 150);
 
         add(lblTitulo);
         add(lblCodigo);
@@ -87,6 +97,9 @@ public class telaProduto extends JFrame {
         add(btnAlterar);
         add(btnExcluir);
         add(btnLimpar);
+        add(lblPesquisa);
+        add(txtPesquisa);
+        add(btnPesquisar);
         add(rolagem);
 
         // Largura de cada coluna da tabela
@@ -101,31 +114,52 @@ public class telaProduto extends JFrame {
         btnAlterar.addActionListener(e -> alterar());
         btnExcluir.addActionListener(e -> excluir());
         btnLimpar.addActionListener(e -> limpar());
+        btnPesquisar.addActionListener(e -> pesquisar());
+        txtPesquisa.addActionListener(e -> pesquisar()); // Enter também pesquisa
 
         tabela.getSelectionModel().addListSelectionListener(e -> selecionar());
 
         carregarTabela();
     }
 
-    // 4. Busca os produtos no banco e preenche a tabela
+    // 4. Busca todos os produtos no banco e preenche a tabela
     private void carregarTabela() {
         try {
-            modelo.setRowCount(0); // apaga as linhas antigas
+            preencherTabela(dao.listar());
 
-            List<Produto> produtos = dao.listar();
+        } catch (SQLException e) {
+            mostrarErro(e);
+        }
+    }
 
-            for (Produto p : produtos) {
-                modelo.addRow(new Object[]{
-                    p.getId(),
-                    p.getCodigo(),
-                    p.getDescricao(),
-                    String.format("%.2f", p.getPreco()),
-                    p.getEstoque()
-                });
+    // Desafio 4: mostra na tabela só os produtos encontrados
+    private void pesquisar() {
+        String trecho = txtPesquisa.getText().trim();
+
+        try {
+            if (trecho.isEmpty()) {
+                preencherTabela(dao.listar()); // pesquisa vazia = mostra todos
+            } else {
+                preencherTabela(dao.buscarPorDescricao(trecho));
             }
 
         } catch (SQLException e) {
             mostrarErro(e);
+        }
+    }
+
+    // Apaga as linhas antigas e coloca a lista recebida na tabela
+    private void preencherTabela(List<Produto> produtos) {
+        modelo.setRowCount(0);
+
+        for (Produto p : produtos) {
+            modelo.addRow(new Object[]{
+                p.getId(),
+                p.getCodigo(),
+                p.getDescricao(),
+                String.format("%.2f", p.getPreco()),
+                p.getEstoque()
+            });
         }
     }
 
