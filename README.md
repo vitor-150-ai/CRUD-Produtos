@@ -16,3 +16,5 @@ O sistema cadastra, lista, altera e exclui produtos (Código, descrição, preç
 4. Executo `TesteConexao.java` para conferir a conexao e depois `TelaProduto.java` ou `MenuProdutos.java`
 
 ## Autor
+
+Vitor Brito - [https://github.com/vitor-150-ai] (https://github.com/vitor-150-ai/CRUD-Produtos)
